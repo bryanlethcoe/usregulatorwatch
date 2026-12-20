@@ -1,0 +1,106 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { AgencyBadge } from "@/components/AgencyBadge";
+import { DatabaseNotice } from "@/components/DatabaseNotice";
+import { Pagination } from "@/components/Pagination";
+import { RecordCard } from "@/components/RecordCard";
+import { ALL_AGENCIES, type AgencyCode } from "@/lib/constants";
+import { hasDatabaseUrl } from "@/lib/db";
+import { parseAgencyFilter } from "@/lib/filters";
+import { formatCount, formatDate, formatMoney } from "@/lib/format";
+import { parsePage } from "@/lib/pagination";
+import { companyAgencyCount, getCompanyBySlug, getCompanyRecords } from "@/lib/queries";
+
+export default function CompanyPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <main className="site-shell py-8">
+      <Suspense fallback={<div className="card">Loading company profile…</div>}>
+        <CompanyContent params={params} searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function CompanyContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  if (!hasDatabaseUrl()) return <DatabaseNotice />;
+  const { slug } = await params;
+  const query = await searchParams;
+  const company = await getCompanyBySlug(slug);
+  if (!company) notFound();
+
+  const agencyParam = parseAgencyFilter(query.agency);
+  const agency = agencyParam === "verified" ? undefined : (agencyParam as AgencyCode);
+  const page = parsePage(query.page);
+  const totalHint = companyAgencyCount(company, agency);
+  const feed = await getCompanyRecords({ slug, agency, page, totalHint });
+
+  return (
+    <article>
+      <p className="kicker">Company profile</p>
+      <h1 className="serif mt-2 text-4xl">{company.display_name}</h1>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {company.agencies.map((code) => (
+          <AgencyBadge key={code} agency={code} />
+        ))}
+      </div>
+
+      <div className="kpi-grid mt-6">
+        <Stat label="Records" value={formatCount(company.total_records)} />
+        <Stat label="Fatalities" value={formatCount(company.total_fatalities)} />
+        <Stat label="Injuries" value={formatCount(company.total_injuries)} />
+        <Stat label="Latest event" value={formatDate(company.latest_event_date)} />
+        <Stat label="Reported total cost" value={formatMoney(company.total_reported_cost_usd) ?? "$0"} />
+        <Stat label="Total penalties" value={formatMoney(company.total_penalty_usd) ?? "$0"} />
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Link className={`btn ${!agency ? "btn-primary" : ""}`} href={`/companies/${slug}`}>
+          All agencies
+        </Link>
+        {ALL_AGENCIES.filter((code) => company.agencies.includes(code)).map((code) => (
+          <Link
+            key={code}
+            className={`btn ${agency === code ? "btn-primary" : ""}`}
+            href={`/companies/${slug}?agency=${code}`}
+          >
+            {code === "EPA_RMP" ? "EPA RMP" : code === "NTSB" ? "NTSB Pipeline" : code}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-6 space-y-3">
+        {feed.records.map((record) => (
+          <RecordCard key={record.id} record={record} />
+        ))}
+      </div>
+      <Pagination
+        pathname={`/companies/${slug}`}
+        params={{ agency }}
+        page={feed.page}
+        total={feed.total}
+      />
+    </article>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="card">
+      <p className="kicker">{label}</p>
+      <p className="serif mt-1 text-2xl">{value}</p>
+    </div>
+  );
+}
