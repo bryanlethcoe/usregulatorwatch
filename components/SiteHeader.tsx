@@ -5,6 +5,9 @@ const NAV = [
   { href: "/", label: "Records" },
   { href: "/linked", label: "Linked" },
   { href: "/companies", label: "Companies" },
+  { href: "/parents", label: "Parents" },
+  { href: "/osha", label: "OSHA" },
+  { href: "/epa", label: "EPA" },
   { href: "/recommendations", label: "Recommendations" },
   { href: "/trends", label: "Trends" },
   { href: "/source-data", label: "Source data" },
@@ -15,7 +18,7 @@ export function SiteHeader() {
     <header className="masthead">
       <div className="site-shell flex flex-col gap-3 py-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="kicker">Public data · CSB · EPA RMP · BSEE · NTSB · PHMSA · NRC</p>
+          <p className="kicker">Public data · CSB · EPA · OSHA · BSEE · NTSB · PHMSA · NRC</p>
           <Link href="/" className="serif text-3xl tracking-tight md:text-4xl">
             {SITE_NAME}
           </Link>

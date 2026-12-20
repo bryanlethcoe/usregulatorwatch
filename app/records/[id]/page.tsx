@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AgencyBadge } from "@/components/AgencyBadge";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { NtsbDocketSection } from "@/components/NtsbDocketSection";
+import { ParentBadge } from "@/components/ParentBadge";
 import { hasDatabaseUrl } from "@/lib/db";
 import { getNtsbDocketFeed } from "@/lib/dockets";
 import { firstParam, parseQuery } from "@/lib/filters";
@@ -16,7 +17,9 @@ import { companyOrFacility, formatLocation } from "@/lib/location";
 import { ntsbNumberFromRecord, rewriteNtsbDocketUrl } from "@/lib/ntsb";
 import { parsePage } from "@/lib/pagination";
 import { phmsaWatchRecordUrl } from "@/lib/phmsa";
+import { getParentBadgeForRecord } from "@/lib/phase2-queries";
 import { getRecordById, getRelatedLinks } from "@/lib/queries";
+import { formatSourceDate } from "@/lib/source-dates";
 
 export default function RecordPage({
   params,
@@ -49,7 +52,7 @@ async function RecordContent({
   const ntsbNumber = record.agency === "NTSB" ? ntsbNumberFromRecord(record) : null;
   const docketCategory = firstParam(query.docket_category)?.trim() || undefined;
   const docketQuery = parseQuery(query.docket_q);
-  const [related, docketFeed] = await Promise.all([
+  const [related, docketFeed, parentLink] = await Promise.all([
     getRelatedLinks(record.id),
     record.agency === "NTSB" && ntsbNumber
       ? getNtsbDocketFeed({
@@ -60,6 +63,7 @@ async function RecordContent({
           page: parsePage(query.docket_page),
         })
       : Promise.resolve(null),
+    getParentBadgeForRecord({ id: record.id, agency: record.agency }),
   ]);
   const money = separateCostAndPenalty(record);
   const metadataEntries = curatedMetadata(record.metadata, record);
@@ -90,7 +94,16 @@ async function RecordContent({
         {formatLocation(record)}
         {" · "}
         <span className="mono">{formatDate(record.event_date)}</span>
+        {record.agency === "CSB" && typeof record.metadata?.report_release_date === "string" ? (
+          <>
+            {" · "}
+            <span className="mono">
+              Report released {formatSourceDate(record.metadata.report_release_date)}
+            </span>
+          </>
+        ) : null}
       </p>
+      {parentLink ? <ParentBadge link={parentLink} /> : null}
 
       {phmsaWatchUrl ? (
         <p className="mt-4">
@@ -176,7 +189,11 @@ async function RecordContent({
             Official source
           </a>
         ) : null}
-        {record.pdf_url ? (
+        {record.agency === "CSB" && typeof record.metadata?.report_pdf_url === "string" ? (
+          <a className="btn" href={record.metadata.report_pdf_url} rel="noreferrer">
+            CSB report
+          </a>
+        ) : record.pdf_url ? (
           <a className="btn" href={record.pdf_url} rel="noreferrer">
             PDF filing
           </a>
@@ -272,6 +289,11 @@ const HIDDEN_METADATA = new Set([
   "has_fatality",
   "has_serious_injury",
   "has_substantial_property_damage",
+  "report_pdf_url",
+  "report_release_date",
+  "incident_date",
+  "operator_name",
+  "documents",
 ]);
 
 function curatedMetadata(
