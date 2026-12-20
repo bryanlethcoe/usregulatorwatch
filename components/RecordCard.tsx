@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AgencyBadge } from "@/components/AgencyBadge";
 import { formatDate, hasPositiveMoney, separateCostAndPenalty, snippet } from "@/lib/format";
 import { companyOrFacility, formatLocation } from "@/lib/location";
+import { phmsaWatchRecordUrl } from "@/lib/phmsa";
 import type { RecordRow } from "@/lib/types";
 
 function harmLabel(record: RecordRow): string | null {
@@ -22,6 +23,7 @@ function harmLabel(record: RecordRow): string | null {
 export function RecordCard({ record }: { record: RecordRow }) {
   const money = separateCostAndPenalty(record);
   const harm = harmLabel(record);
+  const phmsaWatchUrl = phmsaWatchRecordUrl(record);
 
   return (
     <article className="card">
@@ -72,6 +74,11 @@ export function RecordCard({ record }: { record: RecordRow }) {
           <span className="pill" style={{ background: "#e7efe4" }}>
             Linked across {record.linked_agency_count} agencies
           </span>
+        ) : null}
+        {phmsaWatchUrl ? (
+          <a className="underline" href={phmsaWatchUrl} rel="noreferrer">
+            PHMSA Watch filing
+          </a>
         ) : null}
       </div>
     </article>

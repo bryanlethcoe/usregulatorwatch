@@ -5,6 +5,7 @@ const NAV = [
   { href: "/", label: "Records" },
   { href: "/linked", label: "Linked" },
   { href: "/companies", label: "Companies" },
+  { href: "/recommendations", label: "Recommendations" },
   { href: "/trends", label: "Trends" },
   { href: "/source-data", label: "Source data" },
 ];

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SITE_NAME } from "@/lib/constants";
+import { RSS_PATH, SITE_NAME, SITE_URL } from "@/lib/constants";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -28,6 +28,11 @@ export const metadata: Metadata = {
   },
   description:
     "A public-data desk covering CSB, EPA RMP, BSEE, NTSB pipeline, PHMSA, and NRC records, with cross-agency links and separate cost and penalty figures.",
+  alternates: {
+    types: {
+      "application/rss+xml": `${SITE_URL}${RSS_PATH}`,
+    },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

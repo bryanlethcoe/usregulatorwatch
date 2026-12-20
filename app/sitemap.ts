@@ -3,7 +3,17 @@ import { AGENCY_META, SITE_URL } from "@/lib/constants";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const core = ["", "/linked", "/companies", "/trends", "/source-data"].map((path) => ({
+  const core = [
+    "",
+    "/linked",
+    "/companies",
+    "/recommendations",
+    "/trends",
+    "/source-data",
+    "/submit",
+    "/sponsor",
+    "/newsletter",
+  ].map((path) => ({
     url: `${SITE_URL}${path || "/"}`,
     lastModified: now,
     changeFrequency: "daily" as const,

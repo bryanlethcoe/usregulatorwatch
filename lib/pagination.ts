@@ -36,13 +36,14 @@ export function buildPageHref(
   pathname: string,
   params: Record<string, string | undefined>,
   page: number,
+  pageParam = "page",
 ): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value) search.set(key, value);
   }
-  if (page > 1) search.set("page", String(page));
-  else search.delete("page");
+  if (page > 1) search.set(pageParam, String(page));
+  else search.delete(pageParam);
   const qs = search.toString();
   return qs ? `${pathname}?${qs}` : pathname;
 }

@@ -8,6 +8,7 @@ import { AGENCY_SLUGS } from "@/lib/constants";
 import { hasDatabaseUrl } from "@/lib/db";
 import { formatCount, formatDate } from "@/lib/format";
 import { parsePage } from "@/lib/pagination";
+import { PHMSA_WATCH_HOME } from "@/lib/phmsa";
 import { getAgencyByCode, getRecordFeed } from "@/lib/queries";
 
 export default function AgencyPage({
@@ -50,6 +51,13 @@ async function AgencyContent({
       {agency.code === "NRC" ? (
         <p className="mt-3 rounded-xl bg-[var(--accent-soft)] px-4 py-3 text-sm">
           NRC records are unverified initial notifications.
+        </p>
+      ) : null}
+      {agency.code === "PHMSA" ? (
+        <p className="mt-4">
+          <a className="btn btn-primary" href={PHMSA_WATCH_HOME} rel="noreferrer">
+            Open PHMSA Watch
+          </a>
         </p>
       ) : null}
       <p className="mono mt-3 text-sm">

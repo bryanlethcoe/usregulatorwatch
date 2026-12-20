@@ -68,6 +68,19 @@ export function parseMultiAgency(value: SearchParamValue): boolean {
   return raw === "1" || raw === "true" || raw === "multi";
 }
 
+export function parseFlag(value: SearchParamValue): boolean {
+  const raw = firstParam(value)?.trim().toLowerCase();
+  return raw === "1" || raw === "true" || raw === "yes";
+}
+
+export function parseRecommendationStatus(
+  value: SearchParamValue,
+): "open" | "closed" | undefined {
+  const raw = firstParam(value)?.trim().toLowerCase();
+  if (raw === "open" || raw === "closed") return raw;
+  return undefined;
+}
+
 export function agenciesForFilter(filter: AgencyFilter): AgencyCode[] | null {
   if (filter === "verified") return null;
   return [filter];
@@ -82,6 +95,10 @@ export type RecordFeedFilters = {
   q?: string;
   state?: string;
   type?: RecordType;
+  fatalities?: boolean;
+  injuries?: boolean;
+  cost?: boolean;
+  penalty?: boolean;
   page: number;
 };
 
@@ -90,6 +107,10 @@ export function parseRecordFeedFilters(params: {
   q?: SearchParamValue;
   state?: SearchParamValue;
   type?: SearchParamValue;
+  fatalities?: SearchParamValue;
+  injuries?: SearchParamValue;
+  cost?: SearchParamValue;
+  penalty?: SearchParamValue;
   page?: SearchParamValue;
 }): RecordFeedFilters {
   return {
@@ -97,12 +118,39 @@ export function parseRecordFeedFilters(params: {
     q: parseQuery(params.q),
     state: parseState(params.state),
     type: parseRecordType(params.type),
+    fatalities: parseFlag(params.fatalities) || undefined,
+    injuries: parseFlag(params.injuries) || undefined,
+    cost: parseFlag(params.cost) || undefined,
+    penalty: parseFlag(params.penalty) || undefined,
     page: Number.parseInt(firstParam(params.page) ?? "1", 10) || 1,
   };
 }
 
 export function canUsePrecomputedRecordCount(filters: RecordFeedFilters): boolean {
-  return !filters.q && !filters.state && !filters.type;
+  return (
+    !filters.q &&
+    !filters.state &&
+    !filters.type &&
+    !filters.fatalities &&
+    !filters.injuries &&
+    !filters.cost &&
+    !filters.penalty
+  );
+}
+
+export function recordFeedQueryParams(
+  filters: RecordFeedFilters,
+): Record<string, string | undefined> {
+  return {
+    agency: filters.agency === "verified" ? undefined : filters.agency,
+    q: filters.q,
+    state: filters.state,
+    type: filters.type,
+    fatalities: filters.fatalities ? "1" : undefined,
+    injuries: filters.injuries ? "1" : undefined,
+    cost: filters.cost ? "1" : undefined,
+    penalty: filters.penalty ? "1" : undefined,
+  };
 }
 
 export function canUsePrecomputedLinkCount(filters: {

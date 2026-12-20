@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RSS_PATH } from "@/lib/constants";
 
 export function SiteFooter() {
   return (
@@ -25,6 +26,23 @@ export function SiteFooter() {
             Methodology and caveats
           </Link>
           .
+        </p>
+        <p className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href="/recommendations" className="underline">
+            Safety recommendations
+          </Link>
+          <Link href="/submit" className="underline">
+            Submit a tip or correction
+          </Link>
+          <Link href="/sponsor" className="underline">
+            Sponsor
+          </Link>
+          <Link href="/newsletter" className="underline">
+            Newsletter
+          </Link>
+          <a href={RSS_PATH} className="underline">
+            RSS
+          </a>
         </p>
       </div>
     </footer>
