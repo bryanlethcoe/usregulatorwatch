@@ -1,8 +1,10 @@
 # US Regulator Watch
 
-Phase 1 public-data site for [usregulatorwatch.com](https://usregulatorwatch.com).
+Public-data site for [usregulatorwatch.com](https://usregulatorwatch.com).
 
 The Next.js App Router application reads the live Neon Postgres tables `agencies`, `records`, `facilities`, `cross_agency_links`, `company_profiles`, and `site_stats`. Homepage KPIs, agency counts, and unfiltered trends use precomputed `site_stats` rows.
+
+Phase 2 adds `/parents`, `/osha`, and `/epa` explorers over the loaded OSHA, EPA bulk, and TRI parent-crosswalk tables. Those pages use indexed filters, static handoff counts, and `LIMIT N+1` pagination so multi-million-row tables are never counted or scanned with leading-wildcard searches.
 
 Follow-up routes include `/recommendations`, `/rss.xml`, `/submit`, `/sponsor`, and `/newsletter`. PHMSA agency pills and filing links go to [phmsawatch.com](https://phmsawatch.com). NTSB record pages read `ntsb_docket_items` when that table is present and otherwise show the investigation docket page. Tip, correction, and sponsor notes are stored in `public_submissions` after `migrations/001_public_submissions.sql` is applied. Newsletter signup stays disabled until a mailing list is configured.
 
@@ -19,7 +21,7 @@ npm run dev
 
 ## Scripts
 
-- `npm test` — unit tests for money formatting, cost/penalty separation, pagination, and filters
+- `npm test` — unit tests for money formatting, cost/penalty separation, pagination, filters, and Phase 2 helpers
 - `npx tsc --noEmit` — TypeScript check
 - `npm run lint` — ESLint
 - `npm run build` — production build

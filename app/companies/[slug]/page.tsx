@@ -4,12 +4,14 @@ import { Suspense } from "react";
 import { AgencyBadge } from "@/components/AgencyBadge";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { Pagination } from "@/components/Pagination";
+import { ParentBadge } from "@/components/ParentBadge";
 import { RecordCard } from "@/components/RecordCard";
 import { ALL_AGENCIES, type AgencyCode } from "@/lib/constants";
 import { hasDatabaseUrl } from "@/lib/db";
 import { parseAgencyFilter } from "@/lib/filters";
 import { formatCount, formatDate, formatMoney } from "@/lib/format";
 import { parsePage } from "@/lib/pagination";
+import { getParentBadgeForCompany } from "@/lib/phase2-queries";
 import { companyAgencyCount, getCompanyBySlug, getCompanyRecords } from "@/lib/queries";
 
 export default function CompanyPage({
@@ -40,6 +42,7 @@ async function CompanyContent({
   const query = await searchParams;
   const company = await getCompanyBySlug(slug);
   if (!company) notFound();
+  const parentLink = await getParentBadgeForCompany(slug);
 
   const agencyParam = parseAgencyFilter(query.agency);
   const agency = agencyParam === "verified" ? undefined : (agencyParam as AgencyCode);
@@ -56,6 +59,7 @@ async function CompanyContent({
           <AgencyBadge key={code} agency={code} />
         ))}
       </div>
+      {parentLink ? <ParentBadge link={parentLink} /> : null}
 
       <div className="kpi-grid mt-6">
         <Stat label="Records" value={formatCount(company.total_records)} />

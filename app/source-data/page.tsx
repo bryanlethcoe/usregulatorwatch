@@ -3,6 +3,14 @@ import { AgencyBadge } from "@/components/AgencyBadge";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { hasDatabaseUrl } from "@/lib/db";
 import { formatCount, formatDate } from "@/lib/format";
+import {
+  EPA_ROW_COUNT,
+  EPA_TABLE_COUNT,
+  OSHA_ROW_COUNT,
+  OSHA_TABLE_COUNT,
+  PARENT_CROSSWALK_COUNTS,
+  PHASE2_LOADED_AT,
+} from "@/lib/phase2-counts";
 import { getAgencies } from "@/lib/queries";
 
 export default function SourceDataPage() {
@@ -11,8 +19,9 @@ export default function SourceDataPage() {
       <p className="kicker">Methodology</p>
       <h1 className="serif mt-2 text-4xl">Source data</h1>
       <p className="mt-3 max-w-3xl text-lg text-[var(--ink-soft)]">
-        Phase 1 publishes six federal sources. The table below lists each agency’s current record and
-        facility counts, coverage dates, and license terms.
+        Phase 1 publishes six federal sources. Phase 2 adds all-industry OSHA and EPA bulk extracts plus
+        an EPA TRI + FRS parent-company crosswalk. The table below lists each Phase 1 agency’s current
+        record and facility counts, coverage dates, and license terms.
       </p>
       <Suspense fallback={<div className="card mt-6">Loading source table…</div>}>
         <SourceContent />
@@ -110,8 +119,26 @@ async function SourceContent() {
           does not invent the missing text.
         </p>
         <p>
-          Phase 2 will add OSHA inspection and injury data plus EPA bulk extracts from ECHO, ICIS,
-          RCRAInfo, and TRI.
+          Phase 2 loaded on {PHASE2_LOADED_AT}. OSHA contributes {OSHA_TABLE_COUNT} tables and{" "}
+          {formatCount(OSHA_ROW_COUNT)} rows: inspections, violations, accidents, accident injuries,
+          accident abstracts, and severe injury reports. EPA bulk contributes {EPA_TABLE_COUNT} tables
+          and {formatCount(EPA_ROW_COUNT)} rows from FRS, ECHO, TRI, ICIS case files, and RCRAInfo.
+        </p>
+        <p>
+          The EPA TRI + FRS parent crosswalk maps {formatCount(PARENT_CROSSWALK_COUNTS.parent_company_crosswalk)}{" "}
+          TRI facilities to {formatCount(PARENT_CROSSWALK_COUNTS.parent_company_rollups)} parent rollups.
+          Parent pages always say “Latest EPA TRI reported parent (YYYY)” because a facility sold after
+          its last TRI filing may still show the prior reported parent.
+        </p>
+        <p>
+          OSHA dates are stored as text timestamps. EPA case status dates often use month/day/year text.
+          Multi-million-row OSHA and EPA tables have btree indexes only, so the public explorers require
+          indexed filters and never run unbounded counts or leading-wildcard name searches on those tables.
+        </p>
+        <p>
+          OSHA source files are published by the U.S. Department of Labor. EPA FRS, ECHO, TRI, ICIS, and
+          RCRA extracts are published by the U.S. Environmental Protection Agency. Confirm any material
+          figure against the official source system.
         </p>
       </section>
     </>

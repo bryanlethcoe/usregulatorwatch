@@ -28,6 +28,15 @@ export function SiteFooter() {
           .
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href="/parents" className="underline">
+            Parent companies
+          </Link>
+          <Link href="/osha" className="underline">
+            OSHA
+          </Link>
+          <Link href="/epa" className="underline">
+            EPA
+          </Link>
           <Link href="/recommendations" className="underline">
             Safety recommendations
           </Link>

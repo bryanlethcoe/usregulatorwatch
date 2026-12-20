@@ -23,13 +23,15 @@ export default function HomePage({
   return (
     <main className="site-shell py-8">
       <section className="mb-8 max-w-3xl">
-        <p className="kicker">Phase 1 public desk</p>
+        <p className="kicker">Public records desk</p>
         <h1 className="serif mt-2 text-4xl leading-tight md:text-5xl">
           Federal incident, enforcement, and investigation records.
         </h1>
         <p className="mt-3 text-lg leading-7 text-[var(--ink-soft)]">
           The default feed shows verified agency records from CSB, EPA RMP, BSEE, NTSB Pipeline, and PHMSA.
           NRC rows are unverified initial notifications and stay behind an explicit filter.
+          Parent-company rollups, OSHA inspections, and EPA bulk facilities are available from the
+          header.
         </p>
       </section>
       <Suspense fallback={<div className="card">Loading the public record desk…</div>}>
