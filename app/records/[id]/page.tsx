@@ -3,37 +3,66 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AgencyBadge } from "@/components/AgencyBadge";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
+import { NtsbDocketSection } from "@/components/NtsbDocketSection";
 import { hasDatabaseUrl } from "@/lib/db";
+import { getNtsbDocketFeed } from "@/lib/dockets";
+import { firstParam, parseQuery } from "@/lib/filters";
 import {
   formatDate,
   hasPositiveMoney,
   separateCostAndPenalty,
 } from "@/lib/format";
 import { companyOrFacility, formatLocation } from "@/lib/location";
+import { ntsbNumberFromRecord, rewriteNtsbDocketUrl } from "@/lib/ntsb";
+import { parsePage } from "@/lib/pagination";
+import { phmsaWatchRecordUrl } from "@/lib/phmsa";
 import { getRecordById, getRelatedLinks } from "@/lib/queries";
 
 export default function RecordPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
     <main className="site-shell py-8">
       <Suspense fallback={<div className="card">Loading record…</div>}>
-        <RecordContent params={params} />
+        <RecordContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function RecordContent({ params }: { params: Promise<{ id: string }> }) {
+async function RecordContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
+  const query = await searchParams;
   if (!hasDatabaseUrl()) return <DatabaseNotice />;
   const record = await getRecordById(id);
   if (!record) notFound();
-  const related = await getRelatedLinks(record.id);
+  const ntsbNumber = record.agency === "NTSB" ? ntsbNumberFromRecord(record) : null;
+  const docketCategory = firstParam(query.docket_category)?.trim() || undefined;
+  const docketQuery = parseQuery(query.docket_q);
+  const [related, docketFeed] = await Promise.all([
+    getRelatedLinks(record.id),
+    record.agency === "NTSB" && ntsbNumber
+      ? getNtsbDocketFeed({
+          ntsbNumber,
+          category: docketCategory,
+          q: docketQuery,
+          page: parsePage(query.docket_page),
+        })
+      : Promise.resolve(null),
+  ]);
   const money = separateCostAndPenalty(record);
-  const metadataEntries = curatedMetadata(record.metadata);
+  const metadataEntries = curatedMetadata(record.metadata, record);
+  const phmsaWatchUrl = phmsaWatchRecordUrl(record);
 
   return (
     <article>
@@ -62,9 +91,9 @@ async function RecordContent({ params }: { params: Promise<{ id: string }> }) {
         <span className="mono">{formatDate(record.event_date)}</span>
       </p>
 
-      {record.phmsawatch_url ? (
+      {phmsaWatchUrl ? (
         <p className="mt-4">
-          <a className="btn btn-primary" href={record.phmsawatch_url} rel="noreferrer">
+          <a className="btn btn-primary" href={phmsaWatchUrl} rel="noreferrer">
             View full filing on PHMSA Watch
           </a>
         </p>
@@ -158,6 +187,19 @@ async function RecordContent({ params }: { params: Promise<{ id: string }> }) {
         ) : null}
       </div>
 
+      {record.agency === "NTSB" && ntsbNumber && docketFeed ? (
+        <NtsbDocketSection
+          recordId={record.id}
+          ntsbNumber={ntsbNumber}
+          storedDocketUrl={
+            typeof record.metadata?.docket_url === "string" ? record.metadata.docket_url : null
+          }
+          feed={docketFeed}
+          category={docketCategory}
+          q={docketQuery}
+        />
+      ) : null}
+
       <section className="mt-10">
         <h2 className="serif text-3xl">Related Records Across Agencies</h2>
         <p className="mt-2 text-[var(--ink-soft)]">
@@ -209,7 +251,15 @@ function Detail({
   return (
     <div>
       <dt className="kicker">{label}</dt>
-      <dd className={mono ? "mono mt-1" : "mt-1"}>{value}</dd>
+      <dd className={mono ? "mono mt-1" : "mt-1"}>
+        {/^https?:\/\//i.test(value) ? (
+          <a className="underline break-all" href={value} rel="noreferrer">
+            {value}
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
     </div>
   );
 }
@@ -223,12 +273,18 @@ const HIDDEN_METADATA = new Set([
   "has_substantial_property_damage",
 ]);
 
-function curatedMetadata(metadata: Record<string, unknown>): [string, string][] {
+function curatedMetadata(
+  metadata: Record<string, unknown>,
+  record: { agency: string; source_id: string },
+): [string, string][] {
   return Object.entries(metadata)
     .filter(([key, value]) => !HIDDEN_METADATA.has(key) && value !== null && value !== "")
     .slice(0, 16)
-    .map(([key, value]) => [
-      key.replaceAll("_", " "),
-      Array.isArray(value) ? value.join(", ") : String(value),
-    ]);
+    .map(([key, value]) => {
+      const rendered = Array.isArray(value) ? value.join(", ") : String(value);
+      if (key === "docket_url" && record.agency === "NTSB") {
+        return [key.replaceAll("_", " "), rewriteNtsbDocketUrl(rendered, record.source_id) ?? rendered];
+      }
+      return [key.replaceAll("_", " "), rendered];
+    });
 }

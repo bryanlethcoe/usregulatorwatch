@@ -11,7 +11,7 @@ import {
   VERIFIED_AGENCIES,
 } from "@/lib/constants";
 import { hasDatabaseUrl } from "@/lib/db";
-import { parseRecordFeedFilters } from "@/lib/filters";
+import { parseRecordFeedFilters, recordFeedQueryParams } from "@/lib/filters";
 import { parsePage } from "@/lib/pagination";
 import { getRecordFeed, getSiteStats } from "@/lib/queries";
 
@@ -51,12 +51,7 @@ async function HomeContent({
   });
   const stats = await getSiteStats();
   const feed = await getRecordFeed(filters);
-  const query = {
-    agency: filters.agency === "verified" ? undefined : filters.agency,
-    q: filters.q,
-    state: filters.state,
-    type: filters.type,
-  };
+  const query = recordFeedQueryParams(filters);
 
   return (
     <>
@@ -70,7 +65,7 @@ async function HomeContent({
             type="search"
             name="q"
             defaultValue={filters.q ?? ""}
-            placeholder="Company, facility, city, or source ID"
+            placeholder="Company, facility, city, source ID, or NTSB docket title"
           />
         </label>
         <label className="text-sm">
@@ -98,6 +93,10 @@ async function HomeContent({
         {filters.agency !== "verified" ? (
           <input type="hidden" name="agency" value={filters.agency} />
         ) : null}
+        {filters.fatalities ? <input type="hidden" name="fatalities" value="1" /> : null}
+        {filters.injuries ? <input type="hidden" name="injuries" value="1" /> : null}
+        {filters.cost ? <input type="hidden" name="cost" value="1" /> : null}
+        {filters.penalty ? <input type="hidden" name="penalty" value="1" /> : null}
         <div className="md:col-span-4">
           <button className="btn btn-primary" type="submit">
             Apply filters
@@ -127,6 +126,20 @@ async function HomeContent({
         <p className="mt-4 rounded-xl border border-[var(--rule)] bg-[var(--accent-soft)] px-4 py-3 text-sm">
           These 64,274 NRC rows are unverified initial notifications from the National Response Center.
           They are kept separate from verified CSB, EPA RMP, BSEE, NTSB, and PHMSA records.
+        </p>
+      ) : null}
+
+      {filters.fatalities || filters.injuries || filters.cost || filters.penalty ? (
+        <p className="mt-4 text-sm text-[var(--ink-soft)]">
+          Showing verified records
+          {filters.fatalities ? " with reported fatalities" : ""}
+          {filters.injuries ? " with reported injuries" : ""}
+          {filters.cost ? " with a reported incident cost" : ""}
+          {filters.penalty ? " with a reported penalty" : ""}
+          . Reported costs and penalties stay separate.{" "}
+          <Link className="underline" href="/">
+            Clear this KPI filter
+          </Link>
         </p>
       ) : null}
 

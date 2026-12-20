@@ -36,6 +36,14 @@ const nextConfig: NextConfig = {
         source: "/source-data",
         headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
       },
+      {
+        source: "/recommendations",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
+        source: "/rss.xml",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
     ];
   },
 };

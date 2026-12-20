@@ -107,6 +107,16 @@ a {
   gap: 0.75rem;
 }
 
+.kpi-card {
+  display: block;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.kpi-card:hover {
+  border-color: var(--rule-strong);
+  transform: translateY(-1px);
+}
+
 @media (min-width: 800px) {
   .kpi-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -130,13 +140,39 @@ a {
   border-color: var(--ink);
 }
 
-.field, select, input[type="search"], input[type="text"] {
+.btn:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary:disabled {
+  background: #8a8176;
+  border-color: #8a8176;
+}
+
+.field, select, input[type="search"], input[type="text"], input[type="email"], textarea {
   width: 100%;
   border: 1px solid var(--rule-strong);
   background: white;
   border-radius: 10px;
   padding: 0.55rem 0.7rem;
   color: var(--ink);
+}
+
+textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .bar-track {

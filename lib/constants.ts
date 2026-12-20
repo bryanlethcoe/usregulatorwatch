@@ -90,3 +90,5 @@ export const US_STATES = [
 
 export const SITE_NAME = "US Regulator Watch";
 export const SITE_URL = "https://usregulatorwatch.com";
+export const RSS_PATH = "/rss.xml";
+export const RSS_ITEM_LIMIT = 20;

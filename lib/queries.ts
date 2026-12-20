@@ -6,6 +6,7 @@ import {
   type AgencyCode,
 } from "@/lib/constants";
 import { hasDatabaseUrl, query, queryOne } from "@/lib/db";
+import { tableExists } from "@/lib/tables";
 import {
   canUsePrecomputedLinkCount,
   canUsePrecomputedRecordCount,
@@ -83,7 +84,11 @@ function push(params: unknown[], value: unknown): string {
   return `$${params.length}`;
 }
 
-export function buildRecordWhere(filters: RecordFeedFilters, alias = "r"): SqlParts {
+export function buildRecordWhere(
+  filters: RecordFeedFilters,
+  alias = "r",
+  options?: { searchDocketTitles?: boolean },
+): SqlParts {
   const params: unknown[] = [];
   const clauses: string[] = [];
 
@@ -98,10 +103,37 @@ export function buildRecordWhere(filters: RecordFeedFilters, alias = "r"): SqlPa
   if (filters.type) {
     clauses.push(`${alias}.record_type = ${push(params, filters.type)}`);
   }
+  if (filters.fatalities) {
+    clauses.push(`COALESCE(${alias}.fatalities, 0) > 0`);
+  }
+  if (filters.injuries) {
+    clauses.push(`COALESCE(${alias}.injuries, 0) > 0`);
+  }
+  if (filters.cost) {
+    clauses.push(`${alias}.reported_cost_usd > 0`);
+  }
+  if (filters.penalty) {
+    clauses.push(`${alias}.penalty_usd > 0`);
+  }
   if (filters.q) {
-    clauses.push(
-      `${alias}.search_tsv @@ websearch_to_tsquery('english', ${push(params, filters.q)})`,
-    );
+    const qPlaceholder = push(params, filters.q);
+    const recordMatch = `${alias}.search_tsv @@ websearch_to_tsquery('english', ${qPlaceholder})`;
+    if (options?.searchDocketTitles) {
+      clauses.push(`(
+        ${recordMatch}
+        OR (
+          ${alias}.agency = 'NTSB'
+          AND EXISTS (
+            SELECT 1
+            FROM ntsb_docket_items d
+            WHERE upper(d.ntsb_number) = upper(${alias}.source_id)
+              AND to_tsvector('english', coalesce(d.title, '')) @@ websearch_to_tsquery('english', ${qPlaceholder})
+          )
+        )
+      )`);
+    } else {
+      clauses.push(recordMatch);
+    }
   }
 
   return {
@@ -209,7 +241,8 @@ export async function getRecordFeed(filters: RecordFeedFilters): Promise<{
   page: number;
 }> {
   const stats = await getSiteStats();
-  const { where, params } = buildRecordWhere(filters);
+  const searchDocketTitles = Boolean(filters.q) && (await tableExists("ntsb_docket_items"));
+  const { where, params } = buildRecordWhere(filters, "r", { searchDocketTitles });
   let total = precomputedRecordCount(stats, filters);
   if (total === null) {
     if (!hasDatabaseUrl()) {

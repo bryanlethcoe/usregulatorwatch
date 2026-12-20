@@ -42,6 +42,9 @@ describe("query filters", () => {
     expect(
       canUsePrecomputedRecordCount({ agency: "CSB", page: 1, q: "valero" }),
     ).toBe(false);
+    expect(
+      canUsePrecomputedRecordCount({ agency: "verified", page: 1, fatalities: true }),
+    ).toBe(false);
   });
 
   it("builds parameterized SQL that excludes NRC on the default verified feed", () => {
@@ -54,5 +57,21 @@ describe("query filters", () => {
     expect(nrc.where).toContain("r.state = $2");
     expect(nrc.where).toContain("search_tsv @@ websearch_to_tsquery");
     expect(nrc.params).toEqual(["NRC", "TX", "pipeline"]);
+  });
+
+  it("adds KPI filters and optional docket-title search without scanning unrelated tables by default", () => {
+    const kpi = buildRecordWhere(
+      parseRecordFeedFilters({ fatalities: "1", cost: "1" }),
+    );
+    expect(kpi.where).toContain("COALESCE(r.fatalities, 0) > 0");
+    expect(kpi.where).toContain("r.reported_cost_usd > 0");
+
+    const docketSearch = buildRecordWhere(
+      parseRecordFeedFilters({ q: "pipeline schematic" }),
+      "r",
+      { searchDocketTitles: true },
+    );
+    expect(docketSearch.where).toContain("ntsb_docket_items");
+    expect(docketSearch.params).toEqual(["pipeline schematic"]);
   });
 });
