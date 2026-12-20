@@ -1,0 +1,43 @@
+import type { NextConfig } from "next";
+
+const CACHE_HEADER = "public, s-maxage=3600, stale-while-revalidate=86400";
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  serverExternalPackages: ["pg"],
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+  async headers() {
+    return [
+      {
+        source: "/records/:id",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
+        source: "/companies/:slug",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
+        source: "/agencies/:code",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
+        source: "/trends",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
+        source: "/source-data",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+    ];
+  },
+};
+
+export default nextConfig;
