@@ -35,4 +35,15 @@ describe("NTSB docket URLs", () => {
       "https://web.ntsb.gov/Docket/?NTSBNumber=PLD27FR001",
     );
   });
+
+  it("uses the docket page when the stored file link is blank or marked as a fallback", () => {
+    expect(
+      docketItemHref({
+        ntsb_number: "PLD24FR001",
+        file_link: "",
+        viewer_link: "https://web.ntsb.gov/Docket/?NTSBNumber=PLD24FR001",
+        link_is_fallback: true,
+      }),
+    ).toBe("https://web.ntsb.gov/Docket/?NTSBNumber=PLD24FR001");
+  });
 });

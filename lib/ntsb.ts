@@ -20,11 +20,21 @@ export function rewriteNtsbDocketUrl(
 
 export function docketItemHref(item: {
   file_link?: string | null;
+  viewer_link?: string | null;
+  link_is_fallback?: boolean | null;
+  docket_url?: string | null;
   ntsb_number: string;
 }): string {
   const fileLink = item.file_link?.trim();
-  if (fileLink) return fileLink;
-  return ntsbDocketPageUrl(item.ntsb_number);
+  if (fileLink && !item.link_is_fallback) return fileLink;
+  const viewer = item.viewer_link?.trim();
+  if (viewer) {
+    return rewriteNtsbDocketUrl(viewer, item.ntsb_number) ?? viewer;
+  }
+  return (
+    rewriteNtsbDocketUrl(item.docket_url, item.ntsb_number) ??
+    ntsbDocketPageUrl(item.ntsb_number)
+  );
 }
 
 export function ntsbNumberFromRecord(record: {

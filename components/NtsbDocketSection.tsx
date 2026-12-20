@@ -1,5 +1,5 @@
 import { Pagination } from "@/components/Pagination";
-import { groupDocketItems, type DocketFeed } from "@/lib/dockets";
+import { docketStatusNote, groupDocketItems, type DocketFeed } from "@/lib/dockets";
 import { docketItemHref, ntsbDocketPageUrl, rewriteNtsbDocketUrl } from "@/lib/ntsb";
 
 export function NtsbDocketSection({
@@ -18,8 +18,12 @@ export function NtsbDocketSection({
   q?: string;
 }) {
   const docketPageUrl =
-    rewriteNtsbDocketUrl(storedDocketUrl, ntsbNumber) ?? ntsbDocketPageUrl(ntsbNumber);
+    rewriteNtsbDocketUrl(feed.docket?.docket_url ?? storedDocketUrl, ntsbNumber) ??
+    ntsbDocketPageUrl(ntsbNumber);
+  const fileCount = feed.docket?.item_count ?? feed.total;
   const groups = groupDocketItems(feed.items);
+  const statusNote = docketStatusNote(feed.docket?.docket_status);
+  const showItems = feed.available && fileCount > 0;
   const pathname = `/records/${recordId}`;
   const params = {
     docket_category: category,
@@ -29,27 +33,31 @@ export function NtsbDocketSection({
   return (
     <section className="mt-10">
       <h2 className="serif text-3xl">
-        {feed.available
-          ? `Docket (${feed.total.toLocaleString("en-US")} files)`
-          : "Docket"}
+        {showItems ? `Docket (${fileCount.toLocaleString("en-US")} files)` : "Docket"}
       </h2>
       <p className="mt-2 text-[var(--ink-soft)]">
         Titles and links only. Personnel files can appear in NTSB dockets; this desk does not
         republish personal contact details.
       </p>
-      <p className="mt-3">
-        <a className="btn" href={docketPageUrl} rel="noreferrer">
-          Open NTSB docket page
-        </a>
-      </p>
+      {feed.docket?.docket_status === "no_docket_record" ? null : (
+        <p className="mt-3">
+          <a className="btn" href={docketPageUrl} rel="noreferrer">
+            Open NTSB docket page
+          </a>
+        </p>
+      )}
 
-      {!feed.available || feed.total === 0 ? (
+      {!feed.available ? (
         <div className="card mt-4">
-          {feed.available
-            ? "No docket files are stored for this investigation yet."
-            : "The docket file list is not loaded yet. Use the NTSB docket page for the official file list."}
+          The docket file list is not loaded yet. Use the NTSB docket page for the official file list.
         </div>
-      ) : (
+      ) : null}
+
+      {feed.available && statusNote ? (
+        <div className="card mt-4">{statusNote}</div>
+      ) : null}
+
+      {showItems ? (
         <>
           <form className="card mt-4 grid gap-3 md:grid-cols-3" method="get">
             <label className="text-sm">
@@ -80,25 +88,34 @@ export function NtsbDocketSection({
             </div>
           </form>
 
-          <div className="mt-4 space-y-4">
-            {groups.map((group) => (
-              <div key={group.category} className="card">
-                <h3 className="serif text-xl">{group.category}</h3>
-                <ul className="mt-3 space-y-2">
-                  {group.items.map((item) => (
-                    <li key={`${item.ntsb_number}-${item.sequence ?? item.title}`}>
-                      <a className="underline" href={docketItemHref(item)} rel="noreferrer">
-                        {item.title}
-                      </a>
-                      {item.is_ntsb_report ? (
-                        <span className="ml-2 text-sm text-[var(--ink-soft)]">NTSB report</span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          {feed.total === 0 ? (
+            <div className="card mt-4">No docket files match these filters.</div>
+          ) : (
+            <div className="mt-4 space-y-4">
+              {groups.map((group) => (
+                <div key={group.category} className="card">
+                  <h3 className="serif text-xl">{group.category}</h3>
+                  <ul className="mt-3 space-y-2">
+                    {group.items.map((item) => (
+                      <li key={item.id}>
+                        <a className="underline" href={docketItemHref(item)} rel="noreferrer">
+                          {item.title}
+                        </a>
+                        {item.is_ntsb_report ? (
+                          <span className="ml-2 text-sm text-[var(--ink-soft)]">NTSB report</span>
+                        ) : null}
+                        {item.link_is_fallback ? (
+                          <span className="ml-2 text-sm text-[var(--ink-soft)]">
+                            Docket page
+                          </span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
 
           <DocketPagination
             pathname={pathname}
@@ -107,7 +124,7 @@ export function NtsbDocketSection({
             total={feed.total}
           />
         </>
-      )}
+      ) : null}
     </section>
   );
 }

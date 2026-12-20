@@ -126,8 +126,8 @@ export function buildRecordWhere(
           AND EXISTS (
             SELECT 1
             FROM ntsb_docket_items d
-            WHERE upper(d.ntsb_number) = upper(${alias}.source_id)
-              AND to_tsvector('english', coalesce(d.title, '')) @@ websearch_to_tsquery('english', ${qPlaceholder})
+            WHERE (d.record_id = ${alias}.id OR d.ntsb_number = ${alias}.source_id)
+              AND d.search_tsv @@ websearch_to_tsquery('english', ${qPlaceholder})
           )
         )
       )`);

@@ -72,6 +72,7 @@ describe("query filters", () => {
       { searchDocketTitles: true },
     );
     expect(docketSearch.where).toContain("ntsb_docket_items");
+    expect(docketSearch.where).toContain("d.search_tsv @@ websearch_to_tsquery");
     expect(docketSearch.params).toEqual(["pipeline schematic"]);
   });
 });

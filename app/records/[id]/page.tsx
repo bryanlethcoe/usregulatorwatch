@@ -53,6 +53,7 @@ async function RecordContent({
     getRelatedLinks(record.id),
     record.agency === "NTSB" && ntsbNumber
       ? getNtsbDocketFeed({
+          recordId: record.id,
           ntsbNumber,
           category: docketCategory,
           q: docketQuery,
