@@ -105,6 +105,10 @@ async function SourceContent() {
           excluded from the default verified feed.
         </p>
         <p>
+          USCG NRC call-in notifications and BSEE INC counts do not carry reported cost or civil penalty
+          dollar fields in their public datasets.
+        </p>
+        <p>
           Cross-agency links require different agencies, a date gap of at most three days, and location or
           token evidence. Record IDs are ordered so the same pair cannot be stored twice, and same-source
           merges are rejected.
@@ -115,8 +119,7 @@ async function SourceContent() {
         </p>
         <p>
           Personal contact details are stripped before publication. Narratives are shown as stored public
-          summaries. Some CSB investigation excerpts end mid-sentence in the source extract; the site
-          does not invent the missing text.
+          summaries.
         </p>
         <p>
           Phase 2 loaded on {PHASE2_LOADED_AT}. OSHA contributes {OSHA_TABLE_COUNT} tables and{" "}

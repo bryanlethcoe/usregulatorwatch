@@ -541,6 +541,34 @@ export async function getCompanies(filters: {
   return { companies, total, page };
 }
 
+export async function getCompanyMoneyCoverage(slug: string): Promise<{
+  recordsWithReportedCost: number;
+  recordsWithPenalty: number;
+}> {
+  "use cache";
+  cacheLife({ stale: 3600, revalidate: 3600, expire: 86400 });
+  if (!hasDatabaseUrl()) {
+    return { recordsWithReportedCost: 0, recordsWithPenalty: 0 };
+  }
+  const row = await queryOne<{
+    records_with_reported_cost: number;
+    records_with_penalty: number;
+  }>(
+    `
+    SELECT
+      COUNT(*) FILTER (WHERE reported_cost_usd IS NOT NULL)::int AS records_with_reported_cost,
+      COUNT(*) FILTER (WHERE penalty_usd IS NOT NULL)::int AS records_with_penalty
+    FROM records
+    WHERE company_slug = $1
+    `,
+    [slug],
+  );
+  return {
+    recordsWithReportedCost: Number(row?.records_with_reported_cost ?? 0),
+    recordsWithPenalty: Number(row?.records_with_penalty ?? 0),
+  };
+}
+
 export async function getCompanyBySlug(slug: string): Promise<CompanyProfile | null> {
   "use cache";
   cacheLife({ stale: 3600, revalidate: 3600, expire: 86400 });

@@ -20,6 +20,7 @@ import { phmsaWatchRecordUrl } from "@/lib/phmsa";
 import { getParentBadgeForRecord } from "@/lib/phase2-queries";
 import { getRecordById, getRelatedLinks } from "@/lib/queries";
 import { formatSourceDate } from "@/lib/source-dates";
+import { sourceLinkLabel } from "@/lib/source-link";
 
 export default function RecordPage({
   params,
@@ -186,7 +187,7 @@ async function RecordContent({
       <div className="mt-6 flex flex-wrap gap-3">
         {record.source_url ? (
           <a className="btn" href={record.source_url} rel="noreferrer">
-            Official source
+            {sourceLinkLabel(record)}
           </a>
         ) : null}
         {record.agency === "CSB" && typeof record.metadata?.report_pdf_url === "string" ? (
