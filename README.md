@@ -6,7 +6,7 @@ The Next.js App Router application reads the live Neon Postgres tables `agencies
 
 Phase 2 adds `/parents`, `/osha`, and `/epa` explorers over the loaded OSHA, EPA bulk, and TRI parent-crosswalk tables. Those pages use indexed filters, static handoff counts, and `LIMIT N+1` pagination so multi-million-row tables are never counted or scanned with leading-wildcard searches.
 
-Follow-up routes include `/recommendations`, `/rss.xml`, `/submit`, `/sponsor`, and `/newsletter`. PHMSA agency pills and filing links go to [phmsawatch.com](https://phmsawatch.com). NTSB record pages read `ntsb_docket_items` when that table is present and otherwise show the investigation docket page. Tip, correction, and sponsor notes are stored in `public_submissions` after `migrations/001_public_submissions.sql` is applied. Newsletter signup stays disabled until a mailing list is configured.
+Follow-up routes include `/recommendations`, `/rss.xml`, `/submit`, `/sponsor`, and `/newsletter`. PHMSA agency pills and filing links go to [phmsawatch.com](https://phmsawatch.com). The header and footer FERC links go to [fercwatch.com](https://fercwatch.com); this desk does not load FERC records. NTSB record pages read `ntsb_docket_items` when that table is present and otherwise show the investigation docket page. Tip, correction, and sponsor notes are stored in `public_submissions` after `migrations/001_public_submissions.sql` is applied. Newsletter signup stays disabled until a mailing list is configured.
 
 ## Local development
 

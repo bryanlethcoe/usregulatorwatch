@@ -92,3 +92,7 @@ export const SITE_NAME = "US Regulator Watch";
 export const SITE_URL = "https://usregulatorwatch.com";
 export const RSS_PATH = "/rss.xml";
 export const RSS_ITEM_LIMIT = 20;
+
+// FERC records are not loaded on this desk. PHMSA agency pills go to
+// phmsawatch.com, so the FERC regulator link goes to the sister site.
+export const FERC_WATCH_HOME = "https://fercwatch.com";
