@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { RSS_PATH } from "@/lib/constants";
+import { FERC_WATCH_HOME, RSS_PATH } from "@/lib/constants";
 
 export function SiteFooter() {
   return (
@@ -37,6 +37,14 @@ export function SiteFooter() {
           <Link href="/epa" className="underline">
             EPA
           </Link>
+          <a
+            href={FERC_WATCH_HOME}
+            className="underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            FERC
+          </a>
           <Link href="/recommendations" className="underline">
             Safety recommendations
           </Link>

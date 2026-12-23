@@ -6,6 +6,7 @@ import { Pagination } from "@/components/Pagination";
 import { RecordCard } from "@/components/RecordCard";
 import {
   AGENCY_META,
+  FERC_WATCH_HOME,
   RECORD_TYPES,
   US_STATES,
   VERIFIED_AGENCIES,
@@ -31,7 +32,16 @@ export default function HomePage({
           The default feed shows verified agency records from CSB, EPA RMP, BSEE, NTSB Pipeline, and PHMSA.
           NRC rows are unverified initial notifications and stay behind an explicit filter.
           Parent-company rollups, OSHA inspections, and EPA bulk facilities are available from the
-          header.
+          header. FERC LNG project filings are on{" "}
+          <a
+            className="underline"
+            href={FERC_WATCH_HOME}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            FERC Watch
+          </a>
+          .
         </p>
       </section>
       <Suspense fallback={<div className="card">Loading the public record desk…</div>}>

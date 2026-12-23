@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AgencyBadge } from "@/components/AgencyBadge";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
+import { FERC_WATCH_HOME } from "@/lib/constants";
 import { hasDatabaseUrl } from "@/lib/db";
 import { formatCount, formatDate } from "@/lib/format";
 import {
@@ -21,7 +22,17 @@ export default function SourceDataPage() {
       <p className="mt-3 max-w-3xl text-lg text-[var(--ink-soft)]">
         Phase 1 publishes six federal sources. Phase 2 adds all-industry OSHA and EPA bulk extracts plus
         an EPA TRI + FRS parent-company crosswalk. The table below lists each Phase 1 agency’s current
-        record and facility counts, coverage dates, and license terms.
+        record and facility counts, coverage dates, and license terms. FERC LNG project milestones and
+        eLibrary filings are tracked on{" "}
+        <a
+          className="underline"
+          href={FERC_WATCH_HOME}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          FERC Watch
+        </a>
+        .
       </p>
       <Suspense fallback={<div className="card mt-6">Loading source table…</div>}>
         <SourceContent />
