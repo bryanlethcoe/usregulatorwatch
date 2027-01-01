@@ -101,9 +101,9 @@ describe("has-more pagination and static counts", () => {
   });
 
   it("keeps loaded Phase 2 totals aligned with the handoff files", () => {
-    expect(OSHA_ROW_COUNT).toBe(20_183_258);
-    expect(EPA_ROW_COUNT).toBe(28_227_880);
-    expect(PHASE2_TOTAL_ROWS).toBe(48_411_138);
+    expect(OSHA_ROW_COUNT).toBe(20_184_061);
+    expect(EPA_ROW_COUNT).toBe(28_227_882);
+    expect(PHASE2_TOTAL_ROWS).toBe(48_411_943);
   });
 
   it("still formats OSHA and EPA penalties without trailing .0", () => {
