@@ -1,8 +1,8 @@
-export const PHASE2_LOADED_AT = "2026-12-29";
+export const PHASE2_LOADED_AT = "2027-01-01";
 
 export const OSHA_TABLE_COUNTS = {
-  osha_inspections: 5_218_720,
-  osha_violations: 13_308_085,
+  osha_inspections: 5_218_841,
+  osha_violations: 13_308_767,
   osha_accidents: 165_801,
   osha_accident_injuries: 231_809,
   osha_accident_abstracts: 1_151_160,
@@ -10,7 +10,7 @@ export const OSHA_TABLE_COUNTS = {
 } as const;
 
 export const OSHA_TABLE_COUNT = 6;
-export const OSHA_ROW_COUNT = 20_183_258;
+export const OSHA_ROW_COUNT = 20_184_061;
 
 export const EPA_TABLE_COUNTS = {
   epa_case_enforcement_conclusion_sep: 6_404,
@@ -44,22 +44,22 @@ export const EPA_TABLE_COUNTS = {
   epa_rcra_viosnc_history: 2_694_086,
   epa_echo_exporter: 3_247_913,
   epa_tri_releases: 3_297_361,
-  epa_frs_facilities: 3_395_945,
-  epa_frs_program_links: 4_552_422,
+  epa_frs_facilities: 3_395_946,
+  epa_frs_program_links: 4_552_423,
   epa_case_law_sections: 180_458,
 } as const;
 
 export const EPA_TABLE_COUNT = 34;
-export const EPA_ROW_COUNT = 28_227_880;
+export const EPA_ROW_COUNT = 28_227_882;
 
 export const PARENT_CROSSWALK_COUNTS = {
   parent_company_rollups: 14_211,
   parent_companies: 14_680,
   parent_company_crosswalk: 48_217,
   parent_company_aliases: 48_631,
-  parent_company_phase1_links: 29_570,
+  parent_company_phase1_links: 29_578,
   rollups_active_since_2020: 5_422,
 } as const;
 
 export const PHASE2_INDEX_COUNT = 103;
-export const PHASE2_TOTAL_ROWS = 48_411_138;
+export const PHASE2_TOTAL_ROWS = 48_411_943;
