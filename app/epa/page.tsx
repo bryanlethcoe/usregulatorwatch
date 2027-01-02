@@ -16,6 +16,7 @@ import {
   type EpaTriRow,
 } from "@/lib/phase2-queries";
 import { formatSourceDate } from "@/lib/source-dates";
+import { outcomeLabel, redactCaseTitle, redactPublicName } from "@/lib/epa-outcomes";
 
 export default function EpaPage({
   searchParams,
@@ -81,6 +82,12 @@ async function EpaContent({
         </Link>
         <Link className={`btn ${filters.view === "cases" ? "btn-primary" : ""}`} href="/epa?view=cases">
           Case enforcements
+        </Link>
+        <Link className="btn" href="/epa/outcomes">
+          Case outcomes
+        </Link>
+        <Link className="btn" href="/epa/doj-cases">
+          DOJ-referred cases
         </Link>
       </div>
 
@@ -252,14 +259,20 @@ async function EpaContent({
             (feed.rows as EpaCaseRow[]).map((row) => (
               <article key={row.activity_id} className="card">
                 <p className="kicker">Case {row.case_number || row.activity_id}</p>
-                <h2 className="serif mt-1 text-2xl">{row.case_name || "Case name not listed"}</h2>
+                <h2 className="serif mt-1 text-2xl">
+                  <Link className="hover:underline" href={`/epa/cases/${row.activity_id}`}>
+                    {redactCaseTitle(row.case_name)}
+                  </Link>
+                </h2>
                 <p className="mt-2 text-sm text-[var(--ink-soft)]">
                   {row.region_code ? `Region ${row.region_code}` : "Region not listed"}
                   {row.fiscal_year ? ` · FY ${row.fiscal_year}` : ""}
                   {row.activity_status_date ? ` · ${formatSourceDate(row.activity_status_date)}` : ""}
                 </p>
                 <p className="mt-2 text-sm">
-                  Penalty{" "}
+                  Outcome {outcomeLabel(row.enf_outcome_desc)}
+                  {" · "}
+                  Case assessed total{" "}
                   {hasPositiveMoney(row.total_penalty_assessed_amt)
                     ? formatMoney(row.total_penalty_assessed_amt)
                     : "Not reported"}
@@ -272,7 +285,7 @@ async function EpaContent({
                 <p className="kicker">FRS {row.registry_id}</p>
                 <h2 className="serif mt-1 text-2xl">
                   <Link className="hover:underline" href={`/epa/facilities/${row.registry_id}`}>
-                    {row.fac_name || "Facility not named"}
+                    {redactPublicName(row.fac_name) || "Facility not named"}
                   </Link>
                 </h2>
                 <p className="mt-2 text-sm text-[var(--ink-soft)]">
@@ -314,10 +327,10 @@ async function TriCard({ row }: { row: EpaTriRow }) {
       <h2 className="serif mt-1 text-2xl">
         {row.frs_id ? (
           <Link className="hover:underline" href={`/epa/facilities/${row.frs_id}`}>
-            {row.facility_name || row.trifd}
+            {redactPublicName(row.facility_name) || row.trifd}
           </Link>
         ) : (
-          row.facility_name || row.trifd
+          redactPublicName(row.facility_name) || row.trifd
         )}
       </h2>
       <p className="mt-2 text-sm text-[var(--ink-soft)]">

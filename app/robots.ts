@@ -31,11 +31,16 @@ const FILTER_QUERY_PARAMS = [
   "case_number",
   "activity_id",
   "region",
+  "outcome",
+  "statute",
+  "docket",
   "status",
   "urgent",
   "tab",
   "docket_q",
   "docket_category",
+  "from",
+  "to",
 ] as const;
 
 function filterQueryDisallows(params: readonly string[]): string[] {

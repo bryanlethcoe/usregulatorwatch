@@ -145,6 +145,18 @@ async function CompanyContent({
         ))}
       </div>
       {parentLink ? <ParentBadge link={parentLink} /> : null}
+      {company.agencies.includes("EPA_RMP") ? (
+        <p className="mt-3 text-sm text-[var(--ink-soft)]">
+          This profile lists operators sharing EPA RMP and other stored programs.{" "}
+          <Link className="underline" href="/epa/outcomes">
+            EPA case outcomes
+          </Link>
+          {" · "}
+          <Link className="underline" href="/epa/doj-cases">
+            DOJ-referred EPA cases
+          </Link>
+        </p>
+      ) : null}
 
       <div className="kpi-grid mt-6">
         <ProfileStat label="Stage 1 records" value={formatCount(company.total_records)} />

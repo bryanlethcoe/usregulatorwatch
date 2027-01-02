@@ -4,7 +4,7 @@ Public-data site for [usregulatorwatch.com](https://usregulatorwatch.com).
 
 The Next.js App Router application reads the live Neon Postgres tables `agencies`, `records`, `facilities`, `cross_agency_links`, `company_profiles`, and `site_stats`. Homepage KPIs, agency counts, and unfiltered trends use precomputed `site_stats` rows.
 
-Phase 2 adds `/parents`, `/osha`, and `/epa` explorers over the loaded OSHA, EPA bulk, and TRI parent-crosswalk tables. Those pages use indexed filters, static handoff counts, and `LIMIT N+1` pagination so multi-million-row tables are never counted or scanned with leading-wildcard searches.
+Phase 2 adds `/parents`, `/osha`, and `/epa` explorers over the loaded OSHA, EPA bulk, and TRI parent-crosswalk tables. Those pages use indexed filters, static handoff counts, and `LIMIT N+1` pagination so multi-million-row tables are never counted or scanned with leading-wildcard searches. `/osha/outcomes` reads the additive `osha_citation_outcome_stats` summary table rather than aggregating the 13 million citation rows on each request. `/epa/outcomes` and `/epa/doj-cases` read additive summary tables rather than aggregating the ICIS case files on each request.
 
 Company and parent profiles read additive `company_cross_agency_rollups` and `parent_cross_agency_rollups` tables, plus high-confidence OSHA name/address matches and EPA FRS, ICIS, and TRI links. Apply `migrations/002_cross_agency_profiles.sql` and `scripts/populate-cross-agency-profiles.sql` to refresh those tables. Source OSHA, EPA, and Stage 1 rows are not rewritten.
 
@@ -23,7 +23,7 @@ npm run dev
 
 ## Scripts
 
-- `npm test` — unit tests for money formatting, cost/penalty separation, pagination, filters, and Phase 2 helpers
+- `npm test` — unit tests for money formatting, cost/penalty separation, pagination, filters, Phase 2 helpers, OSHA citation outcomes, and EPA case outcomes
 - `npx tsc --noEmit` — TypeScript check
 - `npm run lint` — ESLint
 - `npm run build` — production build
