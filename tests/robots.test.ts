@@ -34,6 +34,9 @@ describe("robots.txt rules", () => {
       "year",
       "view",
       "docket_q",
+      "from",
+      "to",
+      "naics",
     ]) {
       expect(disallow).toContain(`/*?${param}=`);
       expect(disallow).toContain(`/*&${param}=`);
