@@ -12,6 +12,7 @@ import {
   PARENT_CROSSWALK_COUNTS,
   PHASE2_LOADED_AT,
 } from "@/lib/phase2-counts";
+import { getMatchCoverage } from "@/lib/cross-agency-queries";
 import { getAgencies } from "@/lib/queries";
 
 export default function SourceDataPage() {
@@ -43,6 +44,7 @@ export default function SourceDataPage() {
 
 async function SourceContent() {
   const agencies = hasDatabaseUrl() ? await getAgencies() : [];
+  const coverage = hasDatabaseUrl() ? await getMatchCoverage() : null;
 
   return (
     <>
@@ -144,6 +146,32 @@ async function SourceContent() {
           Parent pages always say “Latest EPA TRI reported parent (YYYY)” because a facility sold after
           its last TRI filing may still show the prior reported parent.
         </p>
+        {coverage ? (
+          <>
+            <p>
+              TRI parent links currently cover {formatCount(coverage.tri_record_links)} of{" "}
+              {formatCount(coverage.stage1_records)} Stage 1 records (
+              {coverage.tri_record_coverage_pct}%) and {formatCount(coverage.tri_company_links)} of{" "}
+              {formatCount(coverage.company_profiles)} company profiles (
+              {coverage.tri_company_coverage_pct}%).
+            </p>
+            <p>
+              OSHA has no facility ID. Company and parent profiles keep only high-confidence
+              name/address matches: exact normalized name and the same city and state.{" "}
+              {formatCount(coverage.osha_high_confidence_matches)} inspections matched{" "}
+              {formatCount(coverage.osha_high_confidence_companies)} company profiles.{" "}
+              {formatCount(coverage.osha_uncertain_excluded)} name-only candidates and{" "}
+              {formatCount(coverage.osha_ambiguous_high_excluded)} inspections that matched more than
+              one company stayed out of the rollups.
+            </p>
+            <p>
+              {formatCount(coverage.bsee_investigations_without_operator)} BSEE investigations have no
+              operator in the source file and are not linked to companies. Live NTSB Pipeline records
+              include company names for {formatCount(coverage.ntsb_with_company_name)} of{" "}
+              {formatCount(coverage.ntsb_records)} investigations.
+            </p>
+          </>
+        ) : null}
         <p>
           OSHA citation outcomes on `/osha/outcomes` use a precomputed summary of initial versus current
           penalties, deletions, and contests. Deleted OSHA citations remain stored with `delete_flag = X`.
