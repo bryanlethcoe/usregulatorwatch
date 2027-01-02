@@ -133,7 +133,7 @@ async function ParentContent({
       <div className="kpi-grid mt-6">
         <ProfileStat label="TRI/FRS facilities" value={formatCount(parent.facility_count)} />
         <ProfileStat label="States" value={formatCount(parent.state_count)} />
-        <ProfileStat label="Phase 1 records" value={formatCount(parent.phase1_record_count)} />
+        <ProfileStat label="Stage 1 records" value={formatCount(parent.phase1_record_count)} />
         <ProfileStat
           label="Reporting since 2020"
           value={formatCount(parent.facilities_reporting_since_2020)}
@@ -189,7 +189,7 @@ async function ParentContent({
 
       <div className="mt-6 flex flex-wrap gap-2">
         <TabLink slug={slug} tab="overview" current={tab} label="Overview" />
-        <TabLink slug={slug} tab="records" current={tab} label="Linked Phase 1 records" />
+        <TabLink slug={slug} tab="records" current={tab} label="Linked Stage 1 records" />
         <TabLink slug={slug} tab="facilities" current={tab} label="EPA TRI / FRS facilities" />
         <TabLink slug={slug} tab="osha" current={tab} label="OSHA" />
         <TabLink slug={slug} tab="icis" current={tab} label="EPA ICIS" />
@@ -201,14 +201,14 @@ async function ParentContent({
       {tab === "overview" ? (
         <section className="mt-6 space-y-6">
           <div className="card">
-            <h2 className="serif text-2xl">Phase 1 agencies</h2>
+            <h2 className="serif text-2xl">Stage 1 agencies</h2>
             <p className="mt-2 text-sm text-[var(--ink-soft)]">
-              High- and medium-confidence Phase 1 links only. Reported total cost and penalties stay
+              High- and medium-confidence Stage 1 links only. Reported total cost and penalties stay
               separate.
             </p>
             <div className="mt-4 space-y-3">
               {(payload?.phase1_agencies ?? []).length === 0 ? (
-                <p>No high- or medium-confidence Phase 1 records are linked to this parent rollup.</p>
+                <p>No high- or medium-confidence Stage 1 records are linked to this parent rollup.</p>
               ) : (
                 payload?.phase1_agencies.map((agency) => (
                   <div key={agency.agency} className="rounded-xl border border-[var(--rule)] p-3">
@@ -294,7 +294,7 @@ async function ParentContent({
       {tab === "records" ? (
         <section className="mt-6 space-y-3">
           {records.records.length === 0 ? (
-            <div className="card">No Phase 1 records are linked to this parent rollup.</div>
+            <div className="card">No Stage 1 records are linked to this parent rollup.</div>
           ) : (
             records.records.map((record) => (
               <article key={record.id} className="card">
@@ -393,6 +393,14 @@ async function ParentContent({
                   {row.case_name || row.case_number || row.activity_id}
                 </Link>
               </h3>
+              <p className="mt-2 text-sm text-[var(--ink-soft)]">
+                {[row.case_number, row.fiscal_year ? `FY ${row.fiscal_year}` : null, row.status]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {hasPositiveMoney(row.penalty_usd) ? (
+                <p className="mt-2 text-sm">Assessed penalty {formatMoney(row.penalty_usd)}</p>
+              ) : null}
             </article>
           ))}
           <Pagination pathname={`/parents/${slug}`} params={{ tab: "icis" }} page={icis.page} total={icis.total} />
