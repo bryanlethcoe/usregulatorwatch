@@ -145,6 +145,10 @@ async function SourceContent() {
           its last TRI filing may still show the prior reported parent.
         </p>
         <p>
+          OSHA citation outcomes on `/osha/outcomes` use a precomputed summary of initial versus current
+          penalties, deletions, and contests. Deleted OSHA citations remain stored with `delete_flag = X`.
+        </p>
+        <p>
           OSHA dates are stored as text timestamps. EPA case status dates often use month/day/year text.
           Multi-million-row OSHA and EPA tables have btree indexes only, so the public explorers require
           indexed filters and never run unbounded counts or leading-wildcard name searches on those tables.

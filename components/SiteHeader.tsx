@@ -7,6 +7,7 @@ const NAV = [
   { href: "/companies", label: "Companies" },
   { href: "/parents", label: "Parents" },
   { href: "/osha", label: "OSHA" },
+  { href: "/osha/outcomes", label: "Outcomes" },
   { href: "/epa", label: "EPA" },
   { href: FERC_WATCH_HOME, label: "FERC", external: true },
   { href: "/recommendations", label: "Recommendations" },

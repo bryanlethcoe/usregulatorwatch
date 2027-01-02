@@ -82,6 +82,7 @@ export type OshaInspectionRow = {
 export type OshaViolationRow = {
   activity_nr: string;
   citation_id: string | null;
+  delete_flag: string | null;
   standard: string | null;
   viol_type: string | null;
   issuance_date: string | null;
@@ -89,6 +90,8 @@ export type OshaViolationRow = {
   abate_complete: string | null;
   current_penalty: string | null;
   initial_penalty: string | null;
+  contest_date: string | null;
+  final_order_date: string | null;
   nr_instances: string | null;
   nr_exposed: string | null;
 };
@@ -515,9 +518,9 @@ export async function getOshaViolations(activityNr: string): Promise<OshaViolati
   if (!(await phase2Ready("osha_violations"))) return [];
   return queryTimed<OshaViolationRow>(
     `
-    SELECT activity_nr, citation_id, standard, viol_type, issuance_date, abate_date, abate_complete,
+    SELECT activity_nr, citation_id, delete_flag, standard, viol_type, issuance_date, abate_date, abate_complete,
            current_penalty::text AS current_penalty, initial_penalty::text AS initial_penalty,
-           nr_instances, nr_exposed
+           contest_date, final_order_date, nr_instances, nr_exposed
     FROM osha_violations
     WHERE activity_nr = $1
     ORDER BY citation_id
