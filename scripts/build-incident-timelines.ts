@@ -553,13 +553,17 @@ async function rebuildTimelineTables(
       usedIds.add(id);
       const items = [...draft.items]
         .map((item) => {
-          const link = draft.links.find((entry) => entry.from === item.key || entry.to === item.key);
-          if (!link || item.key === draft.id) return item;
+          const related = draft.links.filter((entry) => entry.from === item.key || entry.to === item.key);
+          const preferred =
+            item.itemType === "nrc_update"
+              ? related.find((entry) => entry.method === "nrc_update_citation") ?? related[0]
+              : related.find((entry) => entry.confidence === "key") ?? related[0];
+          if (!preferred || item.key === draft.id) return item;
           return {
             ...item,
-            matchMethod: link.method,
-            confidence: link.confidence,
-            matchLabel: matchLabel(link.method),
+            matchMethod: preferred.method,
+            confidence: preferred.confidence,
+            matchLabel: matchLabel(preferred.method),
           };
         })
         .sort((a, b) => {
@@ -801,7 +805,7 @@ async function insertOshaTimelines(client: PoolClient) {
       'inspection',
       CASE WHEN i.close_case_date IS NULL OR i.close_case_date::text ILIKE 'nat' THEN 'Open' ELSE 'Closed' END,
       (i.close_case_date IS NULL OR i.close_case_date::text ILIKE 'nat'),
-      COALESCE(NULLIF(i.estab_name, ''), 'OSHA inspection ' || i.activity_nr),
+      'Inspection ' || i.activity_nr || COALESCE(' · ' || NULLIF(i.estab_name, ''), ''),
       '/osha/inspections/' || i.activity_nr,
       'osha_inspection_number',
       'key',
