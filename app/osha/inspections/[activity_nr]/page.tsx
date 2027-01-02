@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { QueryTimeoutNotice } from "@/components/QueryTimeoutNotice";
 import { hasDatabaseUrl, runWithTimeout } from "@/lib/db";
-import { formatMoney, hasPositiveMoney } from "@/lib/format";
 import {
   OSHA_INSPECTION_SCOPES,
   OSHA_INSPECTION_TYPES,
@@ -12,6 +11,7 @@ import {
   OSHA_VIOLATION_TYPES,
   labelFromMap,
 } from "@/lib/osha-codes";
+import { formatStoredPenalty, isOshaContested, isOshaDeleted } from "@/lib/osha-outcomes";
 import {
   getOshaInspection,
   getOshaInspectionAccidents,
@@ -86,28 +86,37 @@ async function InspectionContent({
             {violations.length === 0 ? (
               <div className="card">No citations are stored for this inspection.</div>
             ) : (
-              violations.map((violation) => (
-                <article key={`${violation.activity_nr}-${violation.citation_id}`} className="card">
-                  <p className="kicker">Citation {violation.citation_id}</p>
-                  <h3 className="serif mt-1 text-xl">{violation.standard || "Standard not listed"}</h3>
-                  <p className="mt-2 text-sm text-[var(--ink-soft)]">
-                    {labelFromMap(OSHA_VIOLATION_TYPES, violation.viol_type) || "Type not listed"}
-                    {violation.issuance_date ? ` · issued ${formatSourceDate(violation.issuance_date)}` : ""}
-                    {violation.abate_complete ? ` · abatement ${violation.abate_complete}` : ""}
-                  </p>
-                  <p className="mt-2 text-sm">
-                    Initial penalty{" "}
-                    {hasPositiveMoney(violation.initial_penalty)
-                      ? formatMoney(violation.initial_penalty)
-                      : "Not reported"}
-                    {" · "}
-                    Current penalty{" "}
-                    {hasPositiveMoney(violation.current_penalty)
-                      ? formatMoney(violation.current_penalty)
-                      : "Not reported"}
-                  </p>
-                </article>
-              ))
+              violations.map((violation) => {
+                const deleted = isOshaDeleted(violation.delete_flag);
+                const contested = isOshaContested(violation.contest_date);
+                return (
+                  <article key={`${violation.activity_nr}-${violation.citation_id}`} className="card">
+                    <p className="kicker">Citation {violation.citation_id}</p>
+                    <h3 className="serif mt-1 text-xl">{violation.standard || "Standard not listed"}</h3>
+                    {deleted || contested ? (
+                      <p className="mt-2 flex flex-wrap gap-2">
+                        {deleted ? <span className="pill pill-deleted">Deleted by OSHA</span> : null}
+                        {contested ? <span className="pill pill-contested">Contested</span> : null}
+                      </p>
+                    ) : null}
+                    <p className="mt-2 text-sm text-[var(--ink-soft)]">
+                      {labelFromMap(OSHA_VIOLATION_TYPES, violation.viol_type) || "Type not listed"}
+                      {violation.issuance_date ? ` · issued ${formatSourceDate(violation.issuance_date)}` : ""}
+                      {violation.abate_complete ? ` · abatement ${violation.abate_complete}` : ""}
+                    </p>
+                    <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <dt className="kicker">Initial penalty</dt>
+                        <dd className="mt-1">{formatStoredPenalty(violation.initial_penalty)}</dd>
+                      </div>
+                      <div>
+                        <dt className="kicker">Current penalty</dt>
+                        <dd className="mt-1">{formatStoredPenalty(violation.current_penalty)}</dd>
+                      </div>
+                    </dl>
+                  </article>
+                );
+              })
             )}
           </div>
         </section>
