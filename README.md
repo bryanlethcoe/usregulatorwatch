@@ -4,7 +4,7 @@ Public-data site for [usregulatorwatch.com](https://usregulatorwatch.com).
 
 The Next.js App Router application reads the live Neon Postgres tables `agencies`, `records`, `facilities`, `cross_agency_links`, `company_profiles`, and `site_stats`. Homepage KPIs, agency counts, and unfiltered trends use precomputed `site_stats` rows.
 
-Phase 2 adds `/parents`, `/osha`, and `/epa` explorers over the loaded OSHA, EPA bulk, and TRI parent-crosswalk tables. Those pages use indexed filters, static handoff counts, and `LIMIT N+1` pagination so multi-million-row tables are never counted or scanned with leading-wildcard searches. `/epa/outcomes` and `/epa/doj-cases` read additive summary tables rather than aggregating the ICIS case files on each request.
+Phase 2 adds `/parents`, `/osha`, and `/epa` explorers over the loaded OSHA, EPA bulk, and TRI parent-crosswalk tables. Those pages use indexed filters, static handoff counts, and `LIMIT N+1` pagination so multi-million-row tables are never counted or scanned with leading-wildcard searches. `/osha/outcomes` reads the additive `osha_citation_outcome_stats` summary table rather than aggregating the 13 million citation rows on each request. `/epa/outcomes` and `/epa/doj-cases` read additive summary tables rather than aggregating the ICIS case files on each request.
 
 Follow-up routes include `/recommendations`, `/rss.xml`, `/submit`, `/sponsor`, and `/newsletter`. PHMSA agency pills and filing links go to [phmsawatch.com](https://phmsawatch.com). The header and footer FERC links go to [fercwatch.com](https://fercwatch.com); this desk does not load FERC records. NTSB record pages read `ntsb_docket_items` when that table is present and otherwise show the investigation docket page. Tip, correction, and sponsor notes are stored in `public_submissions` after `migrations/001_public_submissions.sql` is applied. Newsletter signup stays disabled until a mailing list is configured.
 
@@ -21,7 +21,7 @@ npm run dev
 
 ## Scripts
 
-- `npm test` — unit tests for money formatting, cost/penalty separation, pagination, filters, Phase 2 helpers, and EPA case outcomes
+- `npm test` — unit tests for money formatting, cost/penalty separation, pagination, filters, Phase 2 helpers, OSHA citation outcomes, and EPA case outcomes
 - `npx tsc --noEmit` — TypeScript check
 - `npm run lint` — ESLint
 - `npm run build` — production build

@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
       },
       {
+        source: "/osha/outcomes",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
         source: "/epa/facilities/:registry_id",
         headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
       },

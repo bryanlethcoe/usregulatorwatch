@@ -39,6 +39,8 @@ const FILTER_QUERY_PARAMS = [
   "tab",
   "docket_q",
   "docket_category",
+  "from",
+  "to",
 ] as const;
 
 function filterQueryDisallows(params: readonly string[]): string[] {

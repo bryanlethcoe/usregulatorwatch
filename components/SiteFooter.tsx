@@ -34,6 +34,9 @@ export function SiteFooter() {
           <Link href="/osha" className="underline">
             OSHA
           </Link>
+          <Link href="/osha/outcomes" className="underline">
+            OSHA outcomes
+          </Link>
           <Link href="/epa" className="underline">
             EPA
           </Link>

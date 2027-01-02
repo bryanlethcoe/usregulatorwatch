@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "compute:osha-outcomes": "node scripts/compute-osha-citation-outcomes.mjs",
     "compute:epa-outcomes": "node scripts/compute-epa-case-outcomes.mjs"
   },
   "dependencies": {
