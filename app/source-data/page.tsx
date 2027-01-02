@@ -147,6 +147,9 @@ async function SourceContent() {
         <p>
           OSHA citation outcomes on `/osha/outcomes` use a precomputed summary of initial versus current
           penalties, deletions, and contests. Deleted OSHA citations remain stored with `delete_flag = X`.
+          EPA case outcomes on `/epa/outcomes` use a precomputed summary of stored ICIS outcomes, status,
+          penalties, and milestone timing. Cases with no stored outcome are labeled “No outcome reported.”
+          `/epa/doj-cases` lists cases that store a DOJ docket number.
         </p>
         <p>
           OSHA dates are stored as text timestamps. EPA case status dates often use month/day/year text.

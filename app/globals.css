@@ -101,6 +101,8 @@ a {
   border: 1px solid var(--rule);
   border-radius: 16px;
   padding: 1.1rem 1.15rem;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .kpi-grid {
@@ -207,6 +209,10 @@ table td {
   padding: 0.35rem 0.15rem;
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -224,6 +230,7 @@ table td {
   align-items: flex-end;
   gap: 0.35rem;
   min-height: 220px;
+  max-width: 100%;
   overflow-x: auto;
   padding-bottom: 0.25rem;
 }
@@ -251,6 +258,11 @@ table td {
   border-radius: 6px 6px 2px 2px;
   overflow: hidden;
   background: #ece4d6;
+}
+
+.year-chart-bar:empty {
+  background: #8a3b12;
+  border-radius: 6px 6px 0 0;
 }
 
 .year-chart-label {

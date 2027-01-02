@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/osha",
     "/osha/outcomes",
     "/epa",
+    "/epa/outcomes",
+    "/epa/doj-cases",
     "/recommendations",
     "/trends",
     "/source-data",

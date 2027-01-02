@@ -71,7 +71,15 @@ export default function TrendsPage({
         <Link className="underline" href="/osha/outcomes">
           OSHA citation outcomes
         </Link>{" "}
-        page.
+        page.{" "}
+        <Link className="underline" href="/epa/outcomes">
+          EPA case outcomes
+        </Link>{" "}
+        and{" "}
+        <Link className="underline" href="/epa/doj-cases">
+          DOJ-referred EPA cases
+        </Link>{" "}
+        are listed separately.
       </p>
       <Suspense fallback={<div className="card mt-6">Loading trends…</div>}>
         <TrendsContent searchParams={searchParams} />
