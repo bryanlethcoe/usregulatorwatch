@@ -280,6 +280,11 @@ async function ParentContent({
                         {row.case_name || row.case_number || row.activity_id}
                       </Link>
                     </h3>
+                    <p className="mt-2 text-sm text-[var(--ink-soft)]">
+                      {[row.case_number, row.fiscal_year ? `FY ${row.fiscal_year}` : null, row.status]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
                     {hasPositiveMoney(row.penalty_usd) ? (
                       <p className="mt-2 text-sm">Assessed penalty {formatMoney(row.penalty_usd)}</p>
                     ) : null}
