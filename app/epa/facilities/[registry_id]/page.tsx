@@ -8,6 +8,8 @@ import { hasDatabaseUrl, runWithTimeout } from "@/lib/db";
 import { formatDate, formatMoney, hasPositiveMoney } from "@/lib/format";
 import { latestTriParentLabel } from "@/lib/parents";
 import { getEpaFacilityDetail, getParentSlugsByName } from "@/lib/phase2-queries";
+import { getEpaCasesForFacility } from "@/lib/epa-outcomes-queries";
+import { outcomeLabel, redactCaseTitle, redactPublicName } from "@/lib/epa-outcomes";
 
 export default function EpaFacilityPage({
   params,
@@ -42,12 +44,15 @@ async function FacilityContent({
           .filter((value): value is string => Boolean(value)),
       ),
     ];
-    const slugs = await getParentSlugsByName(parentNames);
-    return { facility, slugs };
+    const [slugs, cases] = await Promise.all([
+      getParentSlugsByName(parentNames),
+      getEpaCasesForFacility(registry_id),
+    ]);
+    return { facility, slugs, cases };
   });
   if (!loaded.ok) return <QueryTimeoutNotice />;
   if (!loaded.value) notFound();
-  const { facility, slugs } = loaded.value;
+  const { facility, slugs, cases } = loaded.value;
   const name = facility.echo?.fac_name || facility.frs?.fac_name || registry_id;
   const city = facility.echo?.fac_city || facility.frs?.fac_city;
   const state = facility.echo?.fac_state || facility.frs?.fac_state;
@@ -56,7 +61,7 @@ async function FacilityContent({
   return (
       <article>
         <p className="kicker">EPA FRS {registry_id}</p>
-        <h1 className="serif mt-2 text-4xl">{name}</h1>
+        <h1 className="serif mt-2 text-4xl">{redactPublicName(name) || name}</h1>
         <p className="mt-2 text-[var(--ink-soft)]">
           {[city, state].filter(Boolean).join(", ") || "Location not reported"}
         </p>
@@ -78,11 +83,26 @@ async function FacilityContent({
 
         {facility.echo?.dfr_url ? (
           <p className="mt-4">
-            <a className="btn" href={facility.echo.dfr_url} rel="noreferrer">
+            <a
+              className="btn"
+              href={facility.echo.dfr_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               EPA ECHO detailed facility report
             </a>
           </p>
         ) : null}
+
+        <p className="mt-4 text-sm">
+          <Link className="underline" href="/epa/outcomes">
+            EPA case outcomes
+          </Link>
+          {" · "}
+          <Link className="underline" href="/epa/doj-cases">
+            DOJ-referred cases
+          </Link>
+        </p>
 
         {facility.parents.length > 0 ? (
           <section className="card mt-6">
@@ -103,13 +123,38 @@ async function FacilityContent({
                     ) : (
                       parent.rollup_parent_co_name || parent.parent_co_name
                     )}
-                    {parent.tri_facility_name ? ` · ${parent.tri_facility_name}` : ""}
+                    {parent.tri_facility_name ? ` · ${redactPublicName(parent.tri_facility_name)}` : ""}
                   </p>
                 );
               })}
             </div>
           </section>
         ) : null}
+
+        <section className="mt-8">
+          <h2 className="serif text-3xl">EPA enforcement cases</h2>
+          <div className="mt-4 space-y-2">
+            {cases.length === 0 ? (
+              <div className="card">No ICIS case rows are stored for this registry ID.</div>
+            ) : (
+              cases.map((item) => (
+                <div key={item.activity_id} className="card">
+                  <p className="kicker">Case {item.case_number || item.activity_id}</p>
+                  <p className="mt-1">
+                    <Link className="underline" href={`/epa/cases/${item.activity_id}`}>
+                      {redactCaseTitle(item.case_name)}
+                    </Link>
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--ink-soft)]">
+                    {item.fiscal_year ? `FY ${item.fiscal_year} · ` : ""}
+                    {outcomeLabel(item.enf_outcome_desc)}
+                    {item.doj_docket_nmbr ? ` · DOJ ${item.doj_docket_nmbr}` : ""}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
 
         <section className="mt-8">
           <h2 className="serif text-3xl">Linked EPA programs</h2>
@@ -120,7 +165,7 @@ async function FacilityContent({
               facility.programs.map((program) => (
                 <div key={`${program.pgm_sys_acrnm}-${program.pgm_sys_id}`} className="card">
                   <p className="kicker">{program.pgm_sys_acrnm}</p>
-                  <p className="mt-1">{program.primary_name || "Program facility"}</p>
+                  <p className="mt-1">{redactPublicName(program.primary_name) || "Program facility"}</p>
                   <p className="mono mt-1 text-sm text-[var(--ink-soft)]">{program.pgm_sys_id}</p>
                 </div>
               ))

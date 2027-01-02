@@ -76,7 +76,7 @@ export function RecordCard({ record }: { record: RecordRow }) {
           </span>
         ) : null}
         {phmsaWatchUrl ? (
-          <a className="underline" href={phmsaWatchUrl} rel="noreferrer">
+          <a className="underline" href={phmsaWatchUrl} target="_blank" rel="noopener noreferrer">
             PHMSA Watch filing
           </a>
         ) : null}

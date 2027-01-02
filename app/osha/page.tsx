@@ -28,7 +28,11 @@ export default function OshaPage({
       <h1 className="serif mt-2 text-4xl">OSHA inspections and injuries</h1>
       <p className="mt-3 max-w-3xl text-lg text-[var(--ink-soft)]">
         {formatCount(OSHA_ROW_COUNT)} loaded OSHA rows across inspections, citations, accidents, and severe
-        injury reports. Filters use indexed fields. Penalty amounts stay separate from any incident damage.
+        injury reports. Filters use indexed fields. Penalty amounts stay separate from any incident damage.{" "}
+        <Link className="underline" href="/osha/outcomes">
+          See how citations were resolved
+        </Link>
+        .
       </p>
       <div className="kpi-grid mt-6">
         <Kpi label="Inspections" value={OSHA_TABLE_COUNTS.osha_inspections} />
