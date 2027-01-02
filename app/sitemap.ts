@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/companies",
     "/parents",
     "/osha",
+    "/osha/outcomes",
     "/epa",
     "/recommendations",
     "/trends",

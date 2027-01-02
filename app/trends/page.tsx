@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { BarList } from "@/components/BarList";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
 import { AGENCY_META, type AgencyCode } from "@/lib/constants";
@@ -13,7 +14,12 @@ export default function TrendsPage() {
       <h1 className="serif mt-2 text-4xl">Trends</h1>
       <p className="mt-3 max-w-3xl text-lg text-[var(--ink-soft)]">
         These charts use the site’s precomputed totals. Annual volume includes NRC unverified
-        notifications. Reported total cost and penalties stay in separate series.
+        notifications. Reported total cost and penalties stay in separate series. OSHA citation
+        resolutions, including reductions and deletions, are on the{" "}
+        <Link className="underline" href="/osha/outcomes">
+          OSHA citation outcomes
+        </Link>{" "}
+        page.
       </p>
       <Suspense fallback={<div className="card mt-6">Loading trends…</div>}>
         <TrendsContent />
