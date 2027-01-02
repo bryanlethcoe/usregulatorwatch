@@ -167,7 +167,11 @@ async function OshaContent({
           (feed.rows as OshaAccidentRow[]).map((row) => (
             <article key={row.summary_nr} className="card">
               <p className="kicker">Accident {row.summary_nr}</p>
-              <h2 className="serif mt-1 text-2xl">{row.event_desc || "Accident investigation"}</h2>
+              <h2 className="serif mt-1 text-2xl">
+                <Link className="hover:underline" href={`/osha/accidents/${row.summary_nr}`}>
+                  {row.event_desc || "Accident investigation"}
+                </Link>
+              </h2>
               <p className="mt-2 text-sm text-[var(--ink-soft)]">{formatSourceDate(row.event_date)}</p>
               {row.abstract_text ? <p className="mt-2 text-sm leading-6">{row.abstract_text}</p> : null}
             </article>

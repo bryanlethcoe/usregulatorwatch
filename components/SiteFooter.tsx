@@ -28,6 +28,9 @@ export function SiteFooter() {
           .
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-2">
+          <Link href="/timelines" className="underline">
+            Timelines
+          </Link>
           <Link href="/parents" className="underline">
             Parent companies
           </Link>
