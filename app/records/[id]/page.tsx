@@ -17,8 +17,11 @@ import { companyOrFacility, formatLocation } from "@/lib/location";
 import { ntsbNumberFromRecord, rewriteNtsbDocketUrl } from "@/lib/ntsb";
 import { parsePage } from "@/lib/pagination";
 import { phmsaWatchRecordUrl } from "@/lib/phmsa";
+import { redactNarrative } from "@/lib/redact";
 import { getParentBadgeForRecord } from "@/lib/phase2-queries";
 import { getRecordById, getRelatedLinks } from "@/lib/queries";
+import { timelineHref } from "@/lib/timeline-links";
+import { getTimelineIdForMember } from "@/lib/timeline-queries";
 import { formatSourceDate } from "@/lib/source-dates";
 import { sourceLinkLabel } from "@/lib/source-link";
 
@@ -53,7 +56,7 @@ async function RecordContent({
   const ntsbNumber = record.agency === "NTSB" ? ntsbNumberFromRecord(record) : null;
   const docketCategory = firstParam(query.docket_category)?.trim() || undefined;
   const docketQuery = parseQuery(query.docket_q);
-  const [related, docketFeed, parentLink] = await Promise.all([
+  const [related, docketFeed, parentLink, timelineId] = await Promise.all([
     getRelatedLinks(record.id),
     record.agency === "NTSB" && ntsbNumber
       ? getNtsbDocketFeed({
@@ -65,10 +68,14 @@ async function RecordContent({
         })
       : Promise.resolve(null),
     getParentBadgeForRecord({ id: record.id, agency: record.agency }),
+    getTimelineIdForMember(record.id),
   ]);
   const money = separateCostAndPenalty(record);
   const metadataEntries = curatedMetadata(record.metadata, record);
   const phmsaWatchUrl = phmsaWatchRecordUrl(record);
+  const summary = redactNarrative(record.summary, {
+    olympiaNrc: record.source_id === "1481390" || record.source_id === "1481200",
+  });
 
   return (
     <article>
@@ -106,9 +113,22 @@ async function RecordContent({
       </p>
       {parentLink ? <ParentBadge link={parentLink} /> : null}
 
+      {timelineId ? (
+        <p className="mt-4">
+          <Link className="btn btn-primary" href={timelineHref(timelineId)}>
+            Open incident-to-enforcement timeline
+          </Link>
+        </p>
+      ) : null}
+
       {phmsaWatchUrl ? (
         <p className="mt-4">
-          <a className="btn btn-primary" href={phmsaWatchUrl} rel="noreferrer">
+          <a
+            className="btn btn-primary"
+            href={phmsaWatchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             View full filing on PHMSA Watch
           </a>
         </p>
@@ -129,7 +149,7 @@ async function RecordContent({
         </div>
       </div>
 
-      {record.summary ? <p className="mt-6 text-lg leading-8">{record.summary}</p> : null}
+      {summary ? <p className="mt-6 text-lg leading-8">{summary}</p> : null}
 
       {record.agency === "CSB" && record.record_type === "incident" ? (
         <p className="mt-4 text-sm text-[var(--ink-soft)]">
@@ -186,16 +206,21 @@ async function RecordContent({
 
       <div className="mt-6 flex flex-wrap gap-3">
         {record.source_url ? (
-          <a className="btn" href={record.source_url} rel="noreferrer">
+          <a className="btn" href={record.source_url} target="_blank" rel="noopener noreferrer">
             {sourceLinkLabel(record)}
           </a>
         ) : null}
         {record.agency === "CSB" && typeof record.metadata?.report_pdf_url === "string" ? (
-          <a className="btn" href={record.metadata.report_pdf_url} rel="noreferrer">
+          <a
+            className="btn"
+            href={record.metadata.report_pdf_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             CSB report
           </a>
         ) : record.pdf_url ? (
-          <a className="btn" href={record.pdf_url} rel="noreferrer">
+          <a className="btn" href={record.pdf_url} target="_blank" rel="noopener noreferrer">
             PDF filing
           </a>
         ) : null}
@@ -272,7 +297,7 @@ function Detail({
       <dt className="kicker">{label}</dt>
       <dd className={mono ? "mono mt-1" : "mt-1"}>
         {/^https?:\/\//i.test(value) ? (
-          <a className="underline break-all" href={value} rel="noreferrer">
+          <a className="underline break-all" href={value} target="_blank" rel="noopener noreferrer">
             {value}
           </a>
         ) : (

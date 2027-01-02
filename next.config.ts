@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/timelines/:id",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
+        source: "/osha/accidents/:summary_nr",
+        headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
+      },
+      {
         source: "/records/:id",
         headers: [{ key: "Cache-Control", value: CACHE_HEADER }],
       },

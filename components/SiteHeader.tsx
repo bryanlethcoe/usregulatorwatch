@@ -4,6 +4,7 @@ import { FERC_WATCH_HOME, SITE_NAME } from "@/lib/constants";
 const NAV = [
   { href: "/", label: "Records" },
   { href: "/linked", label: "Linked" },
+  { href: "/timelines", label: "Timelines" },
   { href: "/companies", label: "Companies" },
   { href: "/parents", label: "Parents" },
   { href: "/osha", label: "OSHA" },

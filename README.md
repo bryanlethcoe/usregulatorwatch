@@ -8,6 +8,8 @@ Phase 2 adds `/parents`, `/osha`, and `/epa` explorers over the loaded OSHA, EPA
 
 Company and parent profiles read additive `company_cross_agency_rollups` and `parent_cross_agency_rollups` tables, plus high-confidence OSHA name/address matches and EPA FRS, ICIS, and TRI links. Apply `migrations/002_cross_agency_profiles.sql` and `scripts/populate-cross-agency-profiles.sql` to refresh those tables. Source OSHA, EPA, and Stage 1 rows are not rewritten.
 
+`/timelines` lists incident-to-enforcement timelines built from stored keys and high-confidence matches. Apply `migrations/002_incident_timelines.sql` and run `npx tsx scripts/build-incident-timelines.ts` with `DATABASE_URL` and `PHMSA_DATABASE_URL` to rebuild the additive timeline tables. Source agency rows are not truncated, reloaded, deleted, or updated.
+
 Follow-up routes include `/recommendations`, `/rss.xml`, `/submit`, `/sponsor`, and `/newsletter`. PHMSA agency pills and filing links go to [phmsawatch.com](https://phmsawatch.com). The header and footer FERC links go to [fercwatch.com](https://fercwatch.com); this desk does not load FERC records. NTSB record pages read `ntsb_docket_items` when that table is present and otherwise show the investigation docket page. Tip, correction, and sponsor notes are stored in `public_submissions` after `migrations/001_public_submissions.sql` is applied. Newsletter signup stays disabled until a mailing list is configured.
 
 ## Local development

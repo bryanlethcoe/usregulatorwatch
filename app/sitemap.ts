@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const core = [
     "",
     "/linked",
+    "/timelines",
     "/companies",
     "/parents",
     "/osha",
