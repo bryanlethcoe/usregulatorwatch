@@ -9,12 +9,14 @@ export function HasMorePagination({
   page,
   rowCount,
   hasMore,
+  pageSize = PAGE_SIZE,
 }: {
   pathname: string;
   params: Record<string, string | undefined>;
   page: number;
   rowCount: number;
   hasMore: boolean;
+  pageSize?: number;
 }) {
   const prev = page > 1 ? page - 1 : null;
   const next = hasMore ? page + 1 : null;
@@ -22,7 +24,7 @@ export function HasMorePagination({
   return (
     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="mono text-sm text-[var(--ink-soft)]">
-        {showingHasMoreLabel(page, rowCount, hasMore, PAGE_SIZE)}
+        {showingHasMoreLabel(page, rowCount, hasMore, pageSize)}
         {hasMore ? " · more available" : ""}
       </p>
       <div className="flex gap-2">

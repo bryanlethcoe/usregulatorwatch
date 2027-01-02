@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { BarList } from "@/components/BarList";
 import { DatabaseNotice } from "@/components/DatabaseNotice";
@@ -13,7 +14,15 @@ export default function TrendsPage() {
       <h1 className="serif mt-2 text-4xl">Trends</h1>
       <p className="mt-3 max-w-3xl text-lg text-[var(--ink-soft)]">
         These charts use the site’s precomputed totals. Annual volume includes NRC unverified
-        notifications. Reported total cost and penalties stay in separate series.
+        notifications. Reported total cost and penalties stay in separate series.{" "}
+        <Link className="underline" href="/epa/outcomes">
+          EPA case outcomes
+        </Link>{" "}
+        and{" "}
+        <Link className="underline" href="/epa/doj-cases">
+          DOJ-referred EPA cases
+        </Link>{" "}
+        are listed separately.
       </p>
       <Suspense fallback={<div className="card mt-6">Loading trends…</div>}>
         <TrendsContent />

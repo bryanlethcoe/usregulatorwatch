@@ -145,6 +145,11 @@ async function SourceContent() {
           its last TRI filing may still show the prior reported parent.
         </p>
         <p>
+          EPA case outcomes on `/epa/outcomes` use a precomputed summary of stored ICIS outcomes, status,
+          penalties, and milestone timing. Cases with no stored outcome are labeled “No outcome reported.”
+          `/epa/doj-cases` lists cases that store a DOJ docket number.
+        </p>
+        <p>
           OSHA dates are stored as text timestamps. EPA case status dates often use month/day/year text.
           Multi-million-row OSHA and EPA tables have btree indexes only, so the public explorers require
           indexed filters and never run unbounded counts or leading-wildcard name searches on those tables.

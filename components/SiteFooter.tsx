@@ -37,6 +37,12 @@ export function SiteFooter() {
           <Link href="/epa" className="underline">
             EPA
           </Link>
+          <Link href="/epa/outcomes" className="underline">
+            EPA outcomes
+          </Link>
+          <Link href="/epa/doj-cases" className="underline">
+            DOJ cases
+          </Link>
           <a
             href={FERC_WATCH_HOME}
             className="underline"

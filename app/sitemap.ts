@@ -10,6 +10,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/parents",
     "/osha",
     "/epa",
+    "/epa/outcomes",
+    "/epa/doj-cases",
     "/recommendations",
     "/trends",
     "/source-data",
